@@ -103,13 +103,15 @@ public class NumberTriangle {
    * @return the root value at the location indicated by path
    */
   public int retrieve(String path) {
-    // TODO: walk the path one character at a time, starting from this object.
-    //       For each character, move to the left child (if it is 'l') or the
-    //       right child (if it is 'r'). When the path runs out, return the root
-    //       value of wherever you ended up. An empty path means "stay here".
-    //       Hint: String#charAt(int) and String#length() are all you need for the
-    //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    NumberTriangle current = this;
+    for (int i = 0; i < path.length(); i++) {
+      if (path.charAt(i) == 'l') {
+        current = current.left;
+      } else {
+        current = current.right;
+      }
+    }
+    return current.root;
   }
 
   /**
@@ -167,30 +169,49 @@ public class NumberTriangle {
     // of the "APIs, JSON, and Files" chapter.
     BufferedReader br = Files.newBufferedReader(Path.of(fname));
 
-    // TODO: define any variables that you want to use to keep track of things
-    //       between iterations of the loop below (for example, the row of
-    //       NumberTriangle objects that you built on the previous iteration).
+    // The row of NumberTriangle objects built on the previous iteration.
+    NumberTriangle[] previousRow = null;
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
 
     String line = br.readLine();
     while (line != null) {
+      NumberTriangle[] currentRow = buildRow(line);
 
-      // Remove this line when you are done; it is here so that the starter code
-      // prints the contents of the file when you run it.
-      System.out.println(line);
-
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
+      if (previousRow == null) {
+        top = currentRow[0];
+      } else {
+        // Node j of the previous row has children j and j + 1 of this row, so
+        // the right child of node j is the same object as the left child of
+        // node j + 1.
+        for (int j = 0; j < previousRow.length; j++) {
+          previousRow[j].setLeft(currentRow[j]);
+          previousRow[j].setRight(currentRow[j + 1]);
+        }
+      }
+      previousRow = currentRow;
 
       // read the next line
       line = br.readLine();
     }
     br.close();
     return top;
+  }
+
+  /**
+   * Builds one row of NumberTriangle objects from a line of space-separated numbers.
+   *
+   * @param line a line of the file, such as {@code "17 47 82"}
+   * @return a new NumberTriangle (with no children) for each number, in order
+   */
+  private static NumberTriangle[] buildRow(String line) {
+    String[] numbers = line.trim().split(" ");
+    NumberTriangle[] row = new NumberTriangle[numbers.length];
+    for (int i = 0; i < numbers.length; i++) {
+      row[i] = new NumberTriangle(Integer.parseInt(numbers[i]));
+    }
+    return row;
   }
 
   /**
